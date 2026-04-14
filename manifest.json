@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "LC360 Image Extractor",
+  "version": "1.3.0",
+  "description": "Extract survey images and labels from Loss Control 360. Sort by API-verified labels, rename on page.",
+  "permissions": [
+    "activeTab",
+    "sidePanel",
+    "scripting",
+    "declarativeContent",
+    "tabs"
+  ],
+  "host_permissions": [
+    "*://*.losscontrol360.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.losscontrol360.com/pages/cases/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "LC360 Image Extractor",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
