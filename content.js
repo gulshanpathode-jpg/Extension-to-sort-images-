@@ -71,8 +71,15 @@ function extractMetadata() {
     var label = item.querySelector('span');
     if (!label) return;
     var labelText = label.textContent.trim().toLowerCase();
-    var fullText = item.textContent.trim();
-    var value = fullText.replace(label.textContent, '').replace(/\u00a0/g, '').trim();
+
+    // Get only text nodes outside the <span>
+    var value = '';
+    item.childNodes.forEach(function(node) {
+      if (node !== label && node.nodeType === Node.TEXT_NODE) {
+        value += node.textContent;
+      }
+    });
+    value = value.replace(/\u00a0/g, '').trim();
 
     if (labelText.includes('insured')) meta.insuredName = value;
     else if (labelText.includes('policy')) meta.policyNumber = value;

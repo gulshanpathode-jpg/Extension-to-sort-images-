@@ -32,17 +32,17 @@ var progressDetail = document.getElementById('progressDetail');
 var toast = document.getElementById('toast');
 
 // ── Init ──
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
   btnRefresh.addEventListener('click', extractImages);
   btnCopyLabels.addEventListener('click', copyAllLabels);
   btnDisplayDescriptions.addEventListener('click', displayDescriptions);
 
-  btnSortOriginal.addEventListener('click', function() {
+  btnSortOriginal.addEventListener('click', function () {
     if (isProcessing) return;
     applyOriginal();
   });
 
-  btnSortApi.addEventListener('click', function() {
+  btnSortApi.addEventListener('click', function () {
     if (isProcessing || !apiResults) return;
     applyApiSort();
   });
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
 function extractImages() {
   showProgress('Extracting images...', '', 0, 1, 'Connecting to page...');
 
-  chrome.runtime.sendMessage({ action: 'extractImages' }, function(response) {
+  chrome.runtime.sendMessage({ action: 'extractImages' }, function (response) {
     hideProgress();
 
     if (chrome.runtime.lastError) {
@@ -111,7 +111,7 @@ function applyApiSort() {
   chrome.runtime.sendMessage({
     action: 'applyApiResults',
     results: apiResults
-  }, function(response) {
+  }, function (response) {
     hideProgress();
 
     if (chrome.runtime.lastError || !response) {
@@ -140,7 +140,7 @@ function applyApiSort() {
 function applyOriginal() {
   showProgress('Restoring original...', '', 0, 1, 'Restoring original labels and order...');
 
-  chrome.runtime.sendMessage({ action: 'restoreOriginal' }, function(response) {
+  chrome.runtime.sendMessage({ action: 'restoreOriginal' }, function (response) {
     hideProgress();
 
     if (chrome.runtime.lastError || !response) {
@@ -231,7 +231,7 @@ async function displayDescriptions() {
 
   var formData = new FormData();
 
-  var metadata = imageBlobs.map(function(item, index) {
+  var metadata = imageBlobs.map(function (item, index) {
     return {
       photoId: item.photoId,
       label: item.label,
@@ -239,9 +239,11 @@ async function displayDescriptions() {
     };
   });
 
+  formData.append('data', JSON.stringify(metadata)); var surveyNumber = (currentMeta && currentMeta.surveyNumber) ? currentMeta.surveyNumber : '';
+  formData.append('survey_number', surveyNumber);
   formData.append('data', JSON.stringify(metadata));
 
-  imageBlobs.forEach(function(item) {
+  imageBlobs.forEach(function (item) {
     if (item.blob) {
       formData.append('files', item.blob, item.filename);
     }
@@ -282,7 +284,7 @@ async function displayDescriptions() {
       thumbnails: {}
     };
 
-    currentImages.forEach(function(img) {
+    currentImages.forEach(function (img) {
       resultsData.thumbnails[img.photoId] = img.thumbnailUrl;
       resultsData.thumbnails[img.photoId + '_full'] = img.fullResUrl;
     });
@@ -306,10 +308,10 @@ async function displayDescriptions() {
 }
 
 function fetchImageBlob(imageUrl) {
-  return new Promise(function(resolve, reject) {
+  return new Promise(function (resolve, reject) {
     chrome.runtime.sendMessage(
       { action: 'fetchImageBlob', imageUrl: imageUrl },
-      function(response) {
+      function (response) {
         if (chrome.runtime.lastError) {
           reject(new Error(chrome.runtime.lastError.message));
           return;
@@ -370,7 +372,7 @@ function renderGallery(images) {
   gallery.innerHTML = '';
   imageCount.textContent = images.length;
 
-  images.forEach(function(img, idx) {
+  images.forEach(function (img, idx) {
     var card = document.createElement('div');
     card.className = 'image-card';
     card.setAttribute('data-label', img.label.toLowerCase());
@@ -379,35 +381,35 @@ function renderGallery(images) {
     card.innerHTML =
       '<span class="card-index">' + (idx + 1) + '</span>' +
       '<div class="card-thumb">' +
-        '<img src="' + img.thumbnailUrl + '" alt="' + escapeHtml(img.label) + '" loading="lazy" />' +
+      '<img src="' + img.thumbnailUrl + '" alt="' + escapeHtml(img.label) + '" loading="lazy" />' +
       '</div>' +
       '<div class="card-info">' +
-        '<div class="card-label">' + escapeHtml(img.label) + '</div>' +
-        '<div class="card-id">' + img.photoId.substring(0, 18) + '...</div>' +
+      '<div class="card-label">' + escapeHtml(img.label) + '</div>' +
+      '<div class="card-id">' + img.photoId.substring(0, 18) + '...</div>' +
       '</div>' +
       '<div class="card-actions">' +
-        '<button class="card-action-btn" data-action="open" title="Open full resolution">' +
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-            '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
-            '<polyline points="15 3 21 3 21 9"/>' +
-            '<line x1="10" y1="14" x2="21" y2="3"/>' +
-          '</svg>' +
-        '</button>' +
-        '<button class="card-action-btn" data-action="copy" title="Copy label">' +
-          '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
-            '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>' +
-            '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>' +
-          '</svg>' +
-        '</button>' +
+      '<button class="card-action-btn" data-action="open" title="Open full resolution">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>' +
+      '<polyline points="15 3 21 3 21 9"/>' +
+      '<line x1="10" y1="14" x2="21" y2="3"/>' +
+      '</svg>' +
+      '</button>' +
+      '<button class="card-action-btn" data-action="copy" title="Copy label">' +
+      '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>' +
+      '<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>' +
+      '</svg>' +
+      '</button>' +
       '</div>';
 
-    card.addEventListener('click', function(e) {
+    card.addEventListener('click', function (e) {
       if (e.target.closest('.card-action-btn')) return;
       window.open(img.fullResUrl, '_blank');
     });
 
-    card.querySelectorAll('.card-action-btn').forEach(function(btn) {
-      btn.addEventListener('click', function(e) {
+    card.querySelectorAll('.card-action-btn').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
         e.stopPropagation();
         if (btn.dataset.action === 'open') {
           window.open(img.fullResUrl, '_blank');
@@ -429,7 +431,7 @@ function filterImages() {
     return;
   }
 
-  var filtered = currentImages.filter(function(img) {
+  var filtered = currentImages.filter(function (img) {
     return img.label.toLowerCase().includes(query);
   });
 
@@ -448,7 +450,7 @@ function copyAllLabels() {
   }
 
   var labelText = currentImages
-    .map(function(img, i) { return (i + 1) + '. ' + img.label; })
+    .map(function (img, i) { return (i + 1) + '. ' + img.label; })
     .join('\n');
 
   copyToClipboard(labelText, 'All labels copied!');
@@ -482,13 +484,13 @@ function showEmpty() {
   footerSection.classList.add('hidden');
   gallery.innerHTML =
     '<div class="empty-state">' +
-      '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
-        '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>' +
-        '<circle cx="8.5" cy="8.5" r="1.5"/>' +
-        '<polyline points="21 15 16 10 5 21"/>' +
-      '</svg>' +
-      '<span>No images found on this page.</span>' +
-      '<span style="font-size: 11px;">Navigate to a survey with photos and try again.</span>' +
+    '<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
+    '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>' +
+    '<circle cx="8.5" cy="8.5" r="1.5"/>' +
+    '<polyline points="21 15 16 10 5 21"/>' +
+    '</svg>' +
+    '<span>No images found on this page.</span>' +
+    '<span style="font-size: 11px;">Navigate to a survey with photos and try again.</span>' +
     '</div>';
   statusMessage.classList.add('hidden');
   imageCount.textContent = '0';
@@ -498,9 +500,9 @@ function showEmpty() {
 // UTILITIES
 // ═══════════════════════════════════════════
 function copyToClipboard(text, toastMsg) {
-  navigator.clipboard.writeText(text).then(function() {
+  navigator.clipboard.writeText(text).then(function () {
     showToast(toastMsg || 'Copied!');
-  }).catch(function() {
+  }).catch(function () {
     showToast('Copy failed');
   });
 }
@@ -508,7 +510,7 @@ function copyToClipboard(text, toastMsg) {
 function showToast(msg) {
   toast.textContent = msg;
   toast.classList.remove('hidden');
-  setTimeout(function() { toast.classList.add('hidden'); }, 2000);
+  setTimeout(function () { toast.classList.add('hidden'); }, 2000);
 }
 
 function escapeHtml(str) {
