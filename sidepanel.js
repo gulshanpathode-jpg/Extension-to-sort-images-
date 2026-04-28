@@ -1,5 +1,5 @@
 // ── Config ──
-var API_ENDPOINT = 'http://164.52.196.182/pipeline'; // TODO: Replace
+var API_ENDPOINT = 'http://164.52.205.183/pipeline'; // TODO: Replace
 
 // ── State ──
 var currentImages = [];
@@ -239,7 +239,8 @@ async function displayDescriptions() {
     };
   });
 
-  formData.append('data', JSON.stringify(metadata)); var surveyNumber = (currentMeta && currentMeta.surveyNumber) ? currentMeta.surveyNumber : '';
+  // formData.append('data', JSON.stringify(metadata)); 
+  var surveyNumber = (currentMeta && currentMeta.surveyNumber) ? currentMeta.surveyNumber : '';
   formData.append('survey_number', surveyNumber);
   formData.append('data', JSON.stringify(metadata));
 
